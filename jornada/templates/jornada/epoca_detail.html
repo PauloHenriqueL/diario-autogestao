@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'dashboard_passado' %}" class="text-decoration-none text-muted small fw-bold text-uppercase">
+        &larr; Voltar para o Índice
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="card border-0 shadow-sm mb-4 bg-dark text-white" style="background-color: var(--primary-dark) !important;">
+            <div class="card-body p-4">
+                <small class="text-uppercase text-white-50 fw-bold">Capítulo Atual</small>
+                <h2 class="text-white mt-2 mb-3">{{ epoca.titulo }}</h2>
+                <div class="d-flex align-items-center mb-4">
+                    <span class="badge bg-white text-dark">{{ epoca.ano_inicio }} - {{ epoca.ano_fim }}</span>
+                </div>
+                <p class="text-white-50 fst-italic mb-0">{{ epoca.descricao }}</p>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                <h5 class="mb-0 text-dark">Adicionar Memória</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label small text-muted text-uppercase fw-bold">Título do Evento</label>
+                        {{ form_memoria.titulo }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small text-muted text-uppercase fw-bold">O que aconteceu?</label>
+                        {{ form_memoria.descricao_evento }}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small text-muted text-uppercase fw-bold">Impacto</label>
+                            {{ form_memoria.impacto_emocional }}
+                        </div>
+                        <div class="col-md-6 mb-3 pt-4">
+                            <div class="form-check">
+                                {{ form_memoria.resolvido }}
+                                <label class="form-check-label small">Bem Resolvido?</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-muted text-uppercase fw-bold">Aprendizado</label>
+                        {{ form_memoria.consequencias_aprendizado }}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-2">Salvar Registro</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <h4 class="mb-4 pb-2 border-bottom text-secondary">Memórias Escritas</h4>
+        
+        {% if memorias %}
+            {% for memoria in memorias %}
+                <div class="card mb-4 border-0 shadow-sm">
+                    <div class="card-body p-4 border-start border-4 
+                        {% if memoria.impacto_emocional == 'negativo' %}border-danger{% elif memoria.impacto_emocional == 'positivo' %}border-success{% else %}border-secondary{% endif %}"
+                        style="border-color: {% if memoria.impacto_emocional == 'negativo' %}var(--danger-muted){% elif memoria.impacto_emocional == 'positivo' %}var(--success-muted){% endif %} !important;">
+                        
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="card-title text-dark fw-bold mb-0">{{ memoria.titulo }}</h5>
+                            {% if memoria.resolvido %}
+                                <span class="badge bg-light text-success border border-success rounded-pill px-3">Resolvido</span>
+                            {% else %}
+                                <span class="badge bg-light text-warning border border-warning rounded-pill px-3 text-dark">Em Processo</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="bg-light p-3 rounded mb-3">
+                            <p class="mb-0 text-secondary font-serif">{{ memoria.descricao_evento }}</p>
+                        </div>
+                        
+                        {% if memoria.consequencias_aprendizado %}
+                            <div class="ps-3">
+                                <small class="text-uppercase text-muted fw-bold d-block mb-1">Análise</small>
+                                <p class="mb-0 text-dark">{{ memoria.consequencias_aprendizado }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5 border rounded bg-white">
+                <p class="text-muted mb-0">Nenhuma memória registrada neste período.</p>
+                <small class="text-secondary">Use o formulário ao lado para começar.</small>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .vision-heaven { background-color: #f0f7f4; border-top: 4px solid var(--success-muted); }
+    .vision-hell { background-color: #fdf2f2; border-top: 4px solid var(--danger-muted); }
+</style>
+
+<div class="d-flex justify-content-between align-items-end mb-5 border-bottom pb-3">
+    <div>
+        <h2 class="mb-1">Planejamento de Futuro</h2>
+        <p class="text-muted mb-0">Visão Estratégica e Metas Práticas</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="sticky-top" style="top: 20px; z-index: 1;">
+            <h5 class="text-uppercase text-muted fw-bold small mb-3">Sua Bússola Moral</h5>
+            
+            <div class="card border-0 shadow-sm mb-3 vision-heaven">
+                <div class="card-body p-4">
+                    <h5 class="card-title text-success mb-3" style="color: var(--success-muted) !important;">
+                        <i class="bi bi-stars me-2"></i>Futuro Ideal
+                    </h5>
+                    <p class="card-text small text-secondary" style="white-space: pre-line;">{{ visao.futuro_ideal }}</p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm vision-hell">
+                <div class="card-body p-4">
+                    <h5 class="card-title text-danger mb-3" style="color: var(--danger-muted) !important;">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Futuro a Evitar
+                    </h5>
+                    <p class="card-text small text-secondary" style="white-space: pre-line;">{{ visao.futuro_indesejado }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="text-dark m-0">Plano de Ação</h4>
+            <button class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalNovaMeta">
+                + Nova Meta
+            </button>
+        </div>
+
+        {% if metas %}
+            <div class="row">
+                {% for meta in metas %}
+                <div class="col-12 mb-3">
+                    <div class="card border-0 shadow-sm h-100 hover-effect">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div>
+                                    <h5 class="card-title fw-bold mb-1">{{ meta.titulo }}</h5>
+                                    <small class="text-muted">Prazo: {{ meta.data_limite|default:"Indefinido" }}</small>
+                                </div>
+                                <span class="badge rounded-pill fw-normal px-3 py-2 
+                                    {% if meta.prioridade == 3 %}bg-danger text-white
+                                    {% elif meta.prioridade == 2 %}bg-warning text-dark
+                                    {% else %}bg-info text-white{% endif %}">
+                                    Prio: {{ meta.get_prioridade_display }}
+                                </span>
+                            </div>
+                            
+                            <div class="bg-light p-3 rounded mb-3">
+                                <small class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Motivação (Por quê?)</small>
+                                <p class="mb-0 text-dark small">{{ meta.motivo_pessoal }}</p>
+                            </div>
+
+                            <div>
+                                <small class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Estratégia (Como?)</small>
+                                <p class="mb-0 text-secondary small">{{ meta.estrategia }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-light border text-center py-5">
+                <h5 class="text-muted">Nenhuma meta definida</h5>
+                <p class="text-secondary small">Transforme sua visão em passos práticos agora.</p>
+                <button class="btn btn-outline-primary mt-2" data-bs-toggle="modal" data-bs-target="#modalNovaMeta">Criar Primeira Meta</button>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal fade" id="modalNovaMeta" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title font-serif">Definir Meta Estratégica</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form_meta %}
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold text-uppercase">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                    {% endfor %}
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary">Comprometer-se com esta Meta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

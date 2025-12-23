@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .card-virtude { border-left: 4px solid var(--success-muted); }
+    .text-virtude { color: var(--success-muted); }
+    
+    .card-defeito { border-left: 4px solid var(--danger-muted); }
+    .text-defeito { color: var(--danger-muted); }
+</style>
+
+<div class="d-flex justify-content-between align-items-end mb-5 border-bottom pb-3">
+    <div>
+        <h2 class="mb-1">Análise do Presente</h2>
+        <p class="text-muted mb-0">Mapeamento de Virtudes e Defeitos</p>
+    </div>
+    <button class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#modalTraco">
+        + Adicionar Traço
+    </button>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="p-3 bg-white rounded shadow-sm h-100">
+            <h4 class="text-defeito mb-4 text-center fst-italic">Pontos a Trabalhar</h4>
+            
+            {% for item in defeitos %}
+                <div class="card mb-3 card-defeito bg-light border-0">
+                    <div class="card-body">
+                        <h5 class="card-title text-dark">{{ item.nome }}</h5>
+                        <p class="card-text text-secondary small">{{ item.descricao }}</p>
+                        {% if item.plano_acao %}
+                            <div class="mt-3 pt-2 border-top border-white">
+                                <small class="text-uppercase fw-bold text-defeito" style="font-size: 0.7rem;">Estratégia</small>
+                                <p class="mb-0 small">{{ item.plano_acao }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-center text-muted py-5">Nenhum ponto de atenção registrado.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="p-3 bg-white rounded shadow-sm h-100">
+            <h4 class="text-virtude mb-4 text-center fst-italic">Minhas Virtudes</h4>
+            
+            {% for item in virtudes %}
+                <div class="card mb-3 card-virtude bg-light border-0">
+                    <div class="card-body">
+                        <h5 class="card-title text-dark">{{ item.nome }}</h5>
+                        <p class="card-text text-secondary small">{{ item.descricao }}</p>
+                        {% if item.plano_acao %}
+                            <div class="mt-3 pt-2 border-top border-white">
+                                <small class="text-uppercase fw-bold text-virtude" style="font-size: 0.7rem;">Como Potencializar</small>
+                                <p class="mb-0 small">{{ item.plano_acao }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-center text-muted py-5">Nenhuma virtude registrada.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalTraco" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title font-serif">Novo Traço</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold text-uppercase">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                    {% endfor %}
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary">Salvar Registro</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+<nav class="col-md-3 col-lg-2 d-md-block sidebar py-3 collapse show" id="sidebarMenu">
+    
+    <h5 class="px-3 mb-0 text-center pt-2">Jornada Interior</h5>
+
+    <div class="text-center py-4 mb-2 border-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+        
+        <h6 class="text-white mt-3 mb-0 px-2">
+            {{ user.nome_completo|default:user.username }}
+        </h6>
+        
+    </div>
+
+    <div class="position-sticky px-2 mt-3">
+        <ul class="nav flex-column">
+            <li class="nav-item mb-2">
+                <a class="nav-link {% if 'passado' in request.path %}active{% endif %}" href="{% url 'dashboard_passado' %}">
+                    <i class="bi bi-clock-history me-2"></i> I. O Passado
+                </a>
+            </li>
+            <li class="nav-item mb-2">
+                <a class="nav-link {% if 'presente' in request.path %}active{% endif %}" href="{% url 'dashboard_presente' %}">
+                    <i class="bi bi-person-standing me-2"></i> II. O Presente
+                </a>
+            </li>
+            <li class="nav-item mb-2">
+                <a class="nav-link {% if 'futuro' in request.path %}active{% endif %}" href="{% url 'dashboard_futuro' %}">
+                    <i class="bi bi-compass me-2"></i> III. O Futuro
+                </a>
+            </li>
+            
+            <div class="mt-5 border-top border-secondary pt-3">
+                <li class="nav-item">
+                    <form action="{% url 'logout' %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link bg-transparent border-0 text-danger w-100 text-start" style="opacity: 0.7;">
+                            <i class="bi bi-box-arrow-left me-2"></i> Sair
+                        </button>
+                    </form>
+                </li>
+            </div>
+        </ul>
+    </div>
+</nav>
